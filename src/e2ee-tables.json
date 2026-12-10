@@ -1,0 +1,116 @@
+{
+  "_comment": "End-to-end encrypted sync: the one list of sealed tables and private fields. The server migration (e2ee_reject_plaintext triggers) and both apps must match it; their tests check that. Change it here first, then copy this file unchanged to BoltAI (BoltAITests/Fixtures/e2ee-tables.json) and BoltAI-mobile (utils/e2ee/e2ee-tables.json). text fields are sent as \"\" when sealed, json fields as null.",
+  "version": 1,
+  "column": "e2ee",
+  "blobPrefix": "e2ee1:",
+  "aadPrefix": "boltai-e2ee-v1",
+  "tables": [
+    {
+      "name": "messages",
+      "identity": ["id", "chat_id"],
+      "fields": [
+        { "name": "content", "kind": "text" },
+        { "name": "ui_parts", "kind": "json" },
+        { "name": "ui_parts_v5", "kind": "json" },
+        { "name": "parts", "kind": "json" }
+      ]
+    },
+    {
+      "name": "chats",
+      "identity": ["id"],
+      "fields": [
+        { "name": "title", "kind": "text" },
+        { "name": "system_instruction", "kind": "text" },
+        { "name": "agent_name", "kind": "text" }
+      ]
+    },
+    {
+      "name": "memories",
+      "identity": ["id"],
+      "fields": [{ "name": "content", "kind": "text" }]
+    },
+    {
+      "name": "prompts",
+      "identity": ["id"],
+      "fields": [
+        { "name": "name", "kind": "text" },
+        { "name": "description", "kind": "text" },
+        { "name": "content", "kind": "text" }
+      ]
+    },
+    {
+      "name": "folders",
+      "identity": ["id"],
+      "fields": [
+        { "name": "name", "kind": "text" },
+        { "name": "system_instruction", "kind": "text" }
+      ]
+    },
+    {
+      "name": "agents",
+      "identity": ["id"],
+      "fields": [
+        { "name": "name", "kind": "text" },
+        { "name": "system_instruction", "kind": "text" }
+      ]
+    },
+    {
+      "name": "account_settings",
+      "identity": ["account_id"],
+      "fields": [
+        { "name": "default_system_prompt", "kind": "text" },
+        { "name": "title_generation_prompt", "kind": "text" }
+      ]
+    },
+    {
+      "name": "ai_workflows",
+      "identity": ["id"],
+      "fields": [
+        { "name": "name", "kind": "text" },
+        { "name": "description", "kind": "text" },
+        { "name": "template", "kind": "text" },
+        { "name": "system_prompt", "kind": "text" },
+        { "name": "post_process_template", "kind": "text" },
+        { "name": "alt_template", "kind": "text" },
+        { "name": "alt_label", "kind": "text" }
+      ]
+    },
+    {
+      "name": "multi_step_workflows",
+      "identity": ["id"],
+      "fields": [{ "name": "name", "kind": "text" }]
+    },
+    {
+      "name": "attachments",
+      "identity": ["id"],
+      "fields": [
+        { "name": "file_name", "kind": "text" },
+        { "name": "original_name", "kind": "text" },
+        { "name": "extracted_text", "kind": "text" }
+      ]
+    }
+  ],
+  "_secretPathsComment": "Path mode: one secret string inside a JSON column is replaced in place by its own blob (e2ee1:...), leaving the rest of the JSON readable. AAD: <aadPrefix>:<table>:<account_id lowercased>:<column>.<key>. The plaintext is the string itself (UTF-8), not JSON. Locked devices read it as an empty string.",
+  "secretPaths": [
+    {
+      "table": "plugin_settings",
+      "identity": ["account_id"],
+      "columns": [
+        "brave_search",
+        "google_programmable_search_engine",
+        "kagi_search",
+        "perplexity_search",
+        "youcom_search",
+        "tavily_search",
+        "wolframalpha"
+      ],
+      "keys": ["apiKey", "api_key"]
+    },
+    {
+      "table": "account_settings",
+      "identity": ["account_id"],
+      "columns": ["brave_search_plugin", "google_search_plugin"],
+      "keys": ["api_key"]
+    }
+  ]
+}

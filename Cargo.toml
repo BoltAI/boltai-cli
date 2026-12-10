@@ -1,0 +1,56 @@
+[package]
+name = "boltai"
+version = "0.1.0"
+edition = "2021"
+description = "See how BoltAI's Advanced Data Protection works: read your BoltAI Cloud data and open it on your machine."
+license = "MIT"
+repository = "https://github.com/BoltAI/boltai-cli"
+readme = "README.md"
+keywords = ["boltai", "e2ee", "cli", "encryption"]
+categories = ["command-line-utilities", "cryptography"]
+rust-version = "1.74"
+
+[[bin]]
+name = "boltai"
+path = "src/main.rs"
+
+[dependencies]
+aes-gcm = "0.10"
+anyhow = "1"
+base64 = "0.22"
+clap = { version = "4.5", features = ["derive"] }
+rpassword = "7"
+getrandom = "0.2"
+jiff = { version = "0.2", features = ["serde"] }
+scrypt = { version = "0.11", default-features = false }
+sha2 = "0.10"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+ureq = { version = "2", features = ["json"] }
+url = "2"
+
+[dev-dependencies]
+assert_cmd = "2"
+mockito = "1"
+predicates = "3"
+tempfile = "3"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
+
+# The tests open real key wraps (scrypt at N=2^17): unoptimized, that takes seconds.
+[profile.dev.package.scrypt]
+opt-level = 3
+[profile.dev.package.salsa20]
+opt-level = 3
+[profile.dev.package.pbkdf2]
+opt-level = 3
+[profile.dev.package.sha2]
+opt-level = 3
