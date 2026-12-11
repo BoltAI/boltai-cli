@@ -49,7 +49,7 @@ fn authorize_url(client: &Client, pkce: &Pkce, redirect_uri: &str) -> Result<Str
             ("code_challenge", pkce.challenge.as_str()),
             ("code_challenge_method", "S256"),
             ("state", pkce.state.as_str()),
-            ("scope", "openid email"),
+            ("scope", "email"),
         ],
     )
     .context("the server address isn't a URL")?;
